@@ -9,6 +9,7 @@
   gtk4,
   glib,
   cairo,
+  poppler,
   pango,
   fontconfig,
   freetype,
@@ -24,6 +25,7 @@ let
     gtk4
     glib
     cairo
+    poppler
     pango
     fontconfig
     freetype
