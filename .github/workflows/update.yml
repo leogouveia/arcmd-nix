@@ -1,0 +1,57 @@
+name: Update ArcMD
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-arcmd
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+
+      - name: Update ArcMD
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          nix run nixpkgs#nix-update -- arcmd --flake
+
+      - name: Check for changes
+        id: changes
+        run: |
+          if git diff --quiet -- package.nix; then
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "updated=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build package
+        if: steps.changes.outputs.updated == 'true'
+        run: nix build .#arcmd --print-build-logs
+
+      - name: Commit and push
+        if: steps.changes.outputs.updated == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          VERSION=$(nix eval --raw .#arcmd.version)
+
+          git add package.nix
+          git commit -m "chore: update ArcMD to v${VERSION}"
+          git push
