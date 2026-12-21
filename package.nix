@@ -19,7 +19,7 @@
 }:
 
 let
-  version = "0.9.4";
+  version = "0.9.5";
 
   runtimeLibs = [
     gtk4
@@ -40,7 +40,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://github.com/Ciao1019/ArcMD/releases/download/v${version}/arcmd-${version}-linux-amd64.tar.gz";
-    hash = "sha256-cU8rooR3f8baxBFBu4R6JcTsczHaTkkHlU2pjWFynIw=";
+    hash = "sha256-esCy1FCQBcC55fygBEzevgeIshOLbZowM866BDZ9y1M=";
   };
 
   sourceRoot = ".";
